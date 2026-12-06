@@ -89,6 +89,12 @@
     "url": "https://www.youtube.com/@macsings",
     "username": "macsings"
   },
+  "mcartoixa-github": {
+    "name": "Mathieu Cartoixa",
+    "icon": "fa7-solid:globe",
+    "url": "https://mcartoixa.github.io",
+    "username": "mcartoixa"
+  },
   "microsoft-learn": {
     "name": "Microsoft Learn",
     "icon": "fa7-brands:microsoft",
