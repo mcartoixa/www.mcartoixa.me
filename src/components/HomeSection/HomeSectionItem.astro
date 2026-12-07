@@ -14,7 +14,7 @@ interface Props {
 const { website } = Astro.props;
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/pix/sections/*.png');
 const imageUrl = `/src/assets/pix/sections/${website}.png`;
-if (!images[imageUrl]) throw new Error(`"${imageUrl}" does not exist"`);
+if (!images[imageUrl]) throw new Error(`"${imageUrl}" does not exist`);
 ---
 
 <a href={websites[website].url} target="_blank">

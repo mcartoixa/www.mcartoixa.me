@@ -7,7 +7,7 @@ interface Props {
 const { id } = Astro.props;
 
 const post = await getEntry('blogPosts', id);
-if (!post) throw new Error(`Blog post "${id}" does not exist"`);
+if (!post) throw new Error(`Blog post "${id}" does not exist`);
 ---
 
 <div id="disqus_thread" class="m-4 w-full"></div>

@@ -8,6 +8,28 @@ export interface MarkdownLinkToken {
   tag?: string;
 }
 
+/** A blog post, of which only the publication date is relevant when grouping by year. */
+export interface DatedPost {
+  data: { date: Date };
+}
+
+/** The blog posts published during a given year. */
+export interface YearPosts<T extends DatedPost> {
+  year: number;
+  posts: T[];
+}
+
+/**
+ * Groups blog posts by publication year, most recent year and post first.
+ *
+ * @param posts - The blog posts, in any order.
+ * @returns One group per year that has at least one post.
+ */
+export const groupPostsByYear = <T extends DatedPost>(posts: T[]): YearPosts<T>[] => {
+  const sortedPosts = [...posts].sort((p1, p2) => p2.data.date.getTime() - p1.data.date.getTime());
+  return Array.from(Map.groupBy(sortedPosts, p => p.data.date.getFullYear()), ([year, posts]) => ({ year, posts }));
+};
+
 /**
  * Rewrites a blog image link to its built location under `/assets/images`.
  *

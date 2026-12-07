@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  groupPostsByYear,
   resolveImageSrc,
   rewriteMarkdownImageSources,
 } from "../../src/utils/blog.core.js";
@@ -96,5 +97,52 @@ describe("rewriteMarkdownImageSources", () => {
       "![two](/assets/images/2026/2026-06-26-two.jpg)",
     ].join("\n");
     expect(rewriteMarkdownImageSources(markdown)).toBe(expected);
+  });
+});
+
+describe("groupPostsByYear", () => {
+  const post = (id: string, date: Date) => ({ id, data: { date } });
+
+  it("returns no group when there is no post", () => {
+    expect(groupPostsByYear([])).toEqual([]);
+  });
+
+  it("groups posts by year, most recent year and post first", () => {
+    const posts = [
+      post("2007-a", new Date(2007, 0, 3)),
+      post("2026-a", new Date(2026, 1, 7)),
+      post("2020-a", new Date(2020, 4, 10)),
+      post("2026-b", new Date(2026, 9, 1)),
+      post("2007-b", new Date(2007, 10, 30)),
+    ];
+    expect(
+      groupPostsByYear(posts).map(g => ({ year: g.year, ids: g.posts.map(p => p.id) }))
+    ).toEqual([
+      { year: 2026, ids: ["2026-b", "2026-a"] },
+      { year: 2020, ids: ["2020-a"] },
+      { year: 2007, ids: ["2007-b", "2007-a"] },
+    ]);
+  });
+
+  it("splits posts published on either side of New Year", () => {
+    const posts = [
+      post("new-year", new Date(2021, 0, 1, 0, 0)),
+      post("new-year-eve", new Date(2020, 11, 31, 23, 59)),
+    ];
+    expect(
+      groupPostsByYear(posts).map(g => ({ year: g.year, ids: g.posts.map(p => p.id) }))
+    ).toEqual([
+      { year: 2021, ids: ["new-year"] },
+      { year: 2020, ids: ["new-year-eve"] },
+    ]);
+  });
+
+  it("does not reorder the given posts", () => {
+    const posts = [
+      post("old", new Date(2007, 0, 3)),
+      post("new", new Date(2026, 1, 7)),
+    ];
+    groupPostsByYear(posts);
+    expect(posts.map(p => p.id)).toEqual(["old", "new"]);
   });
 });

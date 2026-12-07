@@ -1,7 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
+import BlogArchive from '../../components/Blog/BlogArchive.astro';
 import BlogExcerpt from '../../components/Blog/BlogExcerpt.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import SidePane from '../../components/SidePane.astro';
 import { createUri } from "../../utils/blog";
 
 const blogPosts = (await getCollection('blogPosts')).sort((s1, s2) => s2.data.date.getTime() - s1.data.date.getTime());
@@ -28,7 +31,17 @@ const metadata = {
 ---
 
 <Layout title="Blog" metadata={metadata} links={links}>
-  <div class="flex flex-col items-center">
-    {blogPosts.map(post => <BlogExcerpt id={post.id} />)}
+  <link slot="head" rel="alternate" type="application/rss+xml" title="Mathieu Cartoixa" href="/blog/rss.xml" />
+  <div class="flex flex-row items-stretch">
+    <SidePane class="hidden shrink-0 xl:block xl:w-100">
+      <div>
+        <SectionHeading icon="fa7-solid:box-archive">Archive</SectionHeading>
+        <BlogArchive />
+      </div>
+    </SidePane>
+
+    <main class="flex w-full flex-col items-center">
+      {blogPosts.map(post => <BlogExcerpt id={post.id} />)}
+    </main>
   </div>
 </Layout>

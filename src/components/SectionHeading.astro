@@ -1,0 +1,20 @@
+---
+import IconText from './IconText.astro';
+
+interface Props {
+  icon: string;
+}
+const { icon } = Astro.props;
+---
+
+<style>
+  h3 {
+    font-size: 1.6em;
+    font-variant: small-caps;
+    font-weight: 600;
+    margin-top: 16px;
+    text-decoration: underline;
+  }
+</style>
+
+<h3><IconText name={icon}><slot /></IconText></h3>

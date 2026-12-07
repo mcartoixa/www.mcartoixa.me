@@ -4,6 +4,8 @@ import { convert } from 'html-to-text';
 import Layout from '../../layouts/Layout.astro';
 import ChatGptButton from '../../components/ChatGptButton.astro';
 import IconText from '../../components/IconText.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
+import SidePane from '../../components/SidePane.astro';
 import CVCertificate from '../../components/CV/CVCertificate.astro';
 import CVContact from '../../components/CV/CVContact.astro';
 import CVEducation from '../../components/CV/CVEducation.astro';
@@ -99,14 +101,6 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
 ---
 
 <style>
-  h3 {
-    font-size: 1.6em;
-    font-variant: small-caps;
-    font-weight: 600;
-    margin-top: 16px;
-    text-decoration: underline;
-  }
-
   @media screen {
     header {
       color: white;
@@ -126,9 +120,9 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
   <header><CVHeader basics={cv.basics} /></header>
 
   <div class="flex flex-col lg:flex-row items-stretch">
-    <section class="top-0 lg:w-100 overflow-y-auto bg-neutral-300 p-4">
+    <SidePane class="lg:w-100">
       <div>
-        <h3><IconText name="fa7-solid:address-card">Contact</IconText></h3>
+        <SectionHeading icon="fa7-solid:address-card">Contact</SectionHeading>
         <ul class="pl-1 font-light">
           {['linkedin', 'github', 'dev'].map(site => (
             <li><CVContact site={site} /></li>
@@ -137,7 +131,7 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
       </div>
 
       <div>
-        <h3><IconText name="fa7-solid:toolbox">Skills</IconText></h3>
+        <SectionHeading icon="fa7-solid:toolbox">Skills</SectionHeading>
         <ul class="pl-1">
           <li>
             <IconText name="fa7-solid:person">Human</IconText>
@@ -163,7 +157,7 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
       </div>
 
       <div>
-        <h3><IconText name="fa7-solid:award">Certificates</IconText></h3>
+        <SectionHeading icon="fa7-solid:award">Certificates</SectionHeading>
         <ul class="pl-1 font-light">
           {cv.certificates.map(certificate => (
             <li><CVCertificate certificate={certificate} /></li>
@@ -172,7 +166,7 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
       </div>
 
       <div>
-        <h3><IconText name="fa7-solid:guitar">Interests</IconText></h3>
+        <SectionHeading icon="fa7-solid:guitar">Interests</SectionHeading>
         <ul class="pl-1 font-light">
           {cv.interests.map(interest => (
             <li><CVInterest interest={interest} /></li>
@@ -181,24 +175,24 @@ metadata.alumniOf.push(...cv.education.map((e) => ({
       </div>
 
       <div>
-        <h3><IconText name="fa7-solid:language">Languages</IconText></h3>
+        <SectionHeading icon="fa7-solid:language">Languages</SectionHeading>
         <ul class="pl-1 font-light">
           {cv.languages.map(language => (
             <li><CVLanguage language={language} /></li>
           ))}
         </ul>
       </div>
-    </section>
+    </SidePane>
 
     <main class="w-full p-4 font-light">
       <p class="flex justify-center print:hidden"><ChatGptButton question="I am a CEO and I am thinking of hiring Mathieu Cartoixa. Who is he and what can he bring to my company?" text="Why hire me?" /></p>
 
-      <h3><IconText name="fa7-solid:briefcase">Experience</IconText></h3>
+      <SectionHeading icon="fa7-solid:briefcase">Experience</SectionHeading>
       {cv.work.map((work, i) => (
         <CVExperience id=`experience-${i}` work={work} />
       ))}
 
-      <h3><IconText name="fa7-solid:chalkboard-user">Education</IconText></h3>
+      <SectionHeading icon="fa7-solid:chalkboard-user">Education</SectionHeading>
       {Object.entries(Object.groupBy(cv.education, ({ studyType }) => studyType)).map((e) => (
         <CVEducation education={e[1]!} />
       ))}

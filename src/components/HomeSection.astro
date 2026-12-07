@@ -12,12 +12,12 @@ interface Props {
 
 const { id, bgPath, websites } = Astro.props;
 const entry = await getEntry('sections', id);
-if (!entry) throw new Error(`Section "${id}" does not exist"`);
+if (!entry) throw new Error(`Section "${id}" does not exist`);
 
 const { Content } = await render(entry);
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/pix/**/*.*');
-if (!images[bgPath]) throw new Error(`"${bgPath}" does not exist"`);
+if (!images[bgPath]) throw new Error(`"${bgPath}" does not exist`);
 ---
 
 <section id={id} class="relative overflow-hidden px-4 py-20">

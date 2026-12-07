@@ -1,0 +1,11 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'section'>;
+
+const { class: className, ...props } = Astro.props;
+---
+
+<section class:list={['top-0 overflow-y-auto bg-neutral-300 p-4', className]} {...props}>
+  <slot />
+</section>

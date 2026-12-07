@@ -1,0 +1,25 @@
+---
+import { getCollection } from 'astro:content';
+import { createUri } from '../../utils/blog';
+import { groupPostsByYear } from '../../utils/blog.core';
+
+const postsByYear = groupPostsByYear(await getCollection('blogPosts'));
+---
+
+<ul class="pl-1 font-light">
+  {postsByYear.map(({ year, posts }, i) => (
+    <li>
+      <details open={i === 0}>
+        <summary class="cursor-pointer font-normal">{year} ({posts.length})</summary>
+        <ul class="pl-4">
+          {posts.map(post => (
+            <li class="my-1">
+              <a href={createUri(post).pathname}>{post.data.title}</a>
+              <time class="block text-sm" datetime={post.data.date.toISOString()}>{post.data.date.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}</time>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </li>
+  ))}
+</ul>
