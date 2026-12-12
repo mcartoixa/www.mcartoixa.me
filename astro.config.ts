@@ -34,7 +34,7 @@ export default defineConfig({
   output: 'static',
   outDir: './tmp/bin/dist',
   site: 'https://www.mcartoixa.me',
-  trailingSlash: 'never',
+  trailingSlash: 'ignore',
   vite: {
     plugins: [
       tailwindcss(),

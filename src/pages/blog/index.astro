@@ -6,6 +6,7 @@ import BlogExcerpt from '../../components/Blog/BlogExcerpt.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SidePane from '../../components/SidePane.astro';
 import { createUri } from "../../utils/blog";
+import { createCanonicalUrl } from "../../utils/url";
 
 const blogPosts = (await getCollection('blogPosts')).sort((s1, s2) => s2.data.date.getTime() - s1.data.date.getTime());
 const links = blogPosts.map(p => ({
@@ -16,11 +17,11 @@ const links = blogPosts.map(p => ({
 
 const metadata = {
   '@type': 'Blog',
-  '@id': `${Astro.url}.html`,
+  '@id': `${createCanonicalUrl(Astro.url)}`,
   description: 'Mathieu Cartoixa\'s blog',
   mainEntityOfPage: {
     '@type': 'WebPage',
-    '@id': `${Astro.url}.html`
+    '@id': `${createCanonicalUrl(Astro.url)}`
   },
   publisher: {
     '@type': 'Person',
