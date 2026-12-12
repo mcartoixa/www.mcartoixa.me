@@ -3,6 +3,7 @@ import type { ImageMetadata } from 'astro';
 import type { NavLink, StructuredData } from '../types';
 import '../css/global.css';
 import Sidebar from '../components/Sidebar.astro';
+import { createCanonicalUrl } from '../utils/url';
 
 interface Props {
   title?: string,
@@ -10,6 +11,7 @@ interface Props {
   links: NavLink[];
 }
 const { title, metadata, links } = Astro.props;
+const canonicalUrl = createCanonicalUrl(Astro.url);
 
 const images = import.meta.glob<{ default: ImageMetadata }>('/src/assets/pix/*.{jpg,png}');
 const header = images['/src/assets/pix/avatar.png'];
@@ -28,7 +30,7 @@ const genericMetadata = {
     '@type': 'ImageObject',
     url: new URL((await header()).default.src, import.meta.env.SITE).toString()
   },
-  url: Astro.url
+  url: canonicalUrl
 };
 const pageMetadata: StructuredData[] = [Object.assign({}, genericMetadata)];
 if (metadata) {
@@ -60,8 +62,8 @@ if (metadata) {
     <meta property="og:title" content={title || 'Mathieu Cartoixa'} />
     <meta name="author" content={pageMetadata[0].author.name} />
     <meta property="og:locale" content="en_US" />
-    <link rel="canonical" href={`${Astro.url}`} />
-    <meta property="og:url" content={`${Astro.url}`} />
+    <link rel="canonical" href={`${canonicalUrl}`} />
+    <meta property="og:url" content={`${canonicalUrl}`} />
     <meta property="og:site_name" content="Mathieu Cartoixa" />
     <meta property="og:image" content={pageMetadata[0].image.url} />
     {(pageMetadata.length > 1 && pageMetadata[1]['@type'] === 'BlogPosting') && (

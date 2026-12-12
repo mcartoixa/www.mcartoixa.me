@@ -33,7 +33,7 @@ const { links } = Astro.props;
       <ul>
         <li><Item href="/" title="Home" icon="fa7-solid:home" isActive={Astro.url.pathname === '/'} /></li>
         <li><Item href="/about/cv.html" title="CV" icon="fa7-solid:building-user" isActive={Astro.url.pathname.startsWith('/about/cv')} /></li>
-        <li><Item href="/blog" title="Blog" icon="fa7-solid:blog" isActive={Astro.url.pathname.startsWith('/blog')} /></li>
+        <li><Item href="/blog/" title="Blog" icon="fa7-solid:blog" isActive={Astro.url.pathname.startsWith('/blog')} /></li>
       </ul>
     </nav>
     <hr class="my-8 text-gray-500" />
