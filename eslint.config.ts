@@ -2,6 +2,7 @@ import { defineConfig } from 'eslint/config';
 import js from '@eslint/js';
 import tseslint from "typescript-eslint";
 import pluginAstro from 'eslint-plugin-astro';
+import pluginRegexp from 'eslint-plugin-regexp';
 import * as astroParser from 'astro-eslint-parser';
 
 import { includeIgnoreFile } from '@eslint/config-helpers';
@@ -14,6 +15,7 @@ export default defineConfig([
   js.configs.recommended,
   tseslint.configs.recommended,
   pluginAstro.configs.recommended,
+  pluginRegexp.configs.recommended,
   {
     files: ["**/*.astro"],
     languageOptions: {

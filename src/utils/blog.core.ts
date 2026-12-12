@@ -1,17 +1,36 @@
 const dateStartRegex = /^(\d{4})/;
 const uriSchemeRegex = /^[a-z][a-z0-9+.-]*:/i;
 const relativePrefixRegex = /^\.\//;
-const markdownImageRegex = /(!\[[^\]]*\]\()([^)\s]+)([^)]*\))/g;
+const markdownImageRegex = /(!\[[^\]]*\]\()([^)\s]+)((?:\s[^)]*)?\))/g;
 
 /** A markdown-it token, of which only the tag is relevant when rewriting links. */
 export interface MarkdownLinkToken {
   tag?: string;
 }
 
-/** A blog post, of which only the publication date is relevant when grouping by year. */
+/** A blog post, of which only the publication date is relevant when sorting or grouping by date. */
 export interface DatedPost {
   data: { date: Date };
 }
+
+/** A blog post, of which only the fields that make up its URL are relevant. */
+export interface RoutablePost extends DatedPost {
+  id: string;
+  data: { category: { id: string }; date: Date };
+}
+
+/**
+ * The route parameters of a blog post page: `/blog/[category]/[year]/[month]/[day]/[slug]`.
+ *
+ * A type alias rather than an interface, so that it is assignable to Astro's `Params`.
+ */
+export type PostRouteParams = {
+  category: string;
+  year: string;
+  month: string;
+  day: string;
+  slug: string | undefined;
+};
 
 /** The blog posts published during a given year. */
 export interface YearPosts<T extends DatedPost> {
@@ -20,15 +39,38 @@ export interface YearPosts<T extends DatedPost> {
 }
 
 /**
+ * Sorts blog posts by publication date, most recent first.
+ *
+ * @param posts - The blog posts, in any order. The array is not modified.
+ * @returns The sorted blog posts.
+ */
+export const sortPostsByDate = <T extends DatedPost>(posts: T[]): T[] =>
+  [...posts].sort((p1, p2) => p2.data.date.getTime() - p1.data.date.getTime());
+
+/**
  * Groups blog posts by publication year, most recent year and post first.
  *
  * @param posts - The blog posts, in any order.
  * @returns One group per year that has at least one post.
  */
-export const groupPostsByYear = <T extends DatedPost>(posts: T[]): YearPosts<T>[] => {
-  const sortedPosts = [...posts].sort((p1, p2) => p2.data.date.getTime() - p1.data.date.getTime());
-  return Array.from(Map.groupBy(sortedPosts, p => p.data.date.getFullYear()), ([year, posts]) => ({ year, posts }));
-};
+export const groupPostsByYear = <T extends DatedPost>(posts: T[]): YearPosts<T>[] =>
+  Array.from(Map.groupBy(sortPostsByDate(posts), p => p.data.date.getFullYear()), ([year, posts]) => ({ year, posts }));
+
+/**
+ * Builds the route parameters of a blog post page from its category and publication date.
+ *
+ * The slug is the post file name without its leading `YYYY-MM-DD-` date prefix.
+ *
+ * @param post - The blog post.
+ * @returns The route parameters of the post page.
+ */
+export const createPostRouteParams = (post: RoutablePost): PostRouteParams => ({
+  category: post.data.category.id,
+  year: post.data.date.getFullYear().toString(),
+  month: (post.data.date.getMonth() + 1).toString().padStart(2, '0'),
+  day: post.data.date.getDate().toString().padStart(2, '0'),
+  slug: post.id.split('/').pop()?.substring(11)
+});
 
 /**
  * Rewrites a blog image link to its built location under `/assets/images`.

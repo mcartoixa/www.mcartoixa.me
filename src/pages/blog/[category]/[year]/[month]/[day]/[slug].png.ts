@@ -1,31 +1,14 @@
 import type { APIContext, GetStaticPaths } from 'astro';
-import { getCollection } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
 import { Response } from 'node-fetch-native';
 import { Buffer } from 'node:buffer';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import glob from 'fast-glob';
 import { Canvas, FontLibrary, Image } from 'skia-canvas';
-import { getCategory } from '../../../../../../utils/blog.js';
+import { getBlogPostStaticPaths, getCategory } from '../../../../../../utils/blog.js';
+import type { BlogPostProps } from '../../../../../../utils/blog.js';
 
-type Props = { post: CollectionEntry<'blogPosts'> };
-
-export const getStaticPaths = (async () => {
-  const blogPosts = (await getCollection('blogPosts')).sort((s1, s2) => s2.data.date.getTime() - s1.data.date.getTime());
-  return blogPosts.map(post => ({
-    params: {
-      category: post.data.category.id,
-      day: post.data.date.getDate().toString().padStart(2, '0'),
-      month: (post.data.date.getMonth() + 1).toString().padStart(2, '0'),
-      slug: post.id.split('/').pop()?.substring(11),
-      year: post.data.date.getFullYear().toString()
-    },
-    props: {
-      post
-    }
-  }));
-}) satisfies GetStaticPaths;
+export const getStaticPaths = getBlogPostStaticPaths satisfies GetStaticPaths;
 
 // Register every weight under a single family alias; @fontsource ships one file
 // per weight, otherwise skia-canvas exposes only 400/700 on "Source Sans 3" and
@@ -37,7 +20,7 @@ const avatarImageData = Buffer.from(fs.readFileSync('src/assets/pix/avatar.png')
  * Renders the Open Graph preview image of a blog post: a banner with the avatar,
  * post header image, category, date, tags and title.
  */
-export async function GET(astro: APIContext<Props>) {
+export async function GET(astro: APIContext<BlogPostProps>) {
   const { post } = astro.props;
   const category = await getCategory(post);
 

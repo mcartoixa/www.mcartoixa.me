@@ -1,13 +1,80 @@
 import { URL } from "url";
-import { getEntry } from "astro:content";
+import rss from '@astrojs/rss';
+import type { APIContext } from 'astro';
+import { getCollection, getEntry } from "astro:content";
 import type { CollectionEntry } from "astro:content";
 import MarkdownIt from "markdown-it";
 import replaceLinkPlugin from 'markdown-it-replace-link';
 import { convert } from "html-to-text";
-import { resolveImageSrc } from "./blog.core.js";
+import { createPostRouteParams, resolveImageSrc, sortPostsByDate } from "./blog.core.js";
 import type { MarkdownLinkToken } from "./blog.core.js";
+import type { NavLink } from "../types";
 
 export { rewriteMarkdownImageSources } from "./blog.core.js";
+
+/** The props of a blog post page or endpoint. */
+export type BlogPostProps = { post: CollectionEntry<'blogPosts'> };
+
+/**
+ * Loads the blog posts, most recent first.
+ *
+ * @param filter - Keeps only the posts it returns `true` for; all posts when omitted.
+ * @returns The sorted blog posts.
+ */
+export const getBlogPosts = async (filter?: (post: CollectionEntry<'blogPosts'>) => boolean): Promise<CollectionEntry<'blogPosts'>[]> =>
+  sortPostsByDate(await getCollection('blogPosts', filter));
+
+/**
+ * Builds the static paths of the blog post pages and endpoints, one per post.
+ *
+ * @returns The route parameters and props of every blog post.
+ */
+export const getBlogPostStaticPaths = async () =>
+  (await getBlogPosts()).map(post => ({
+    params: createPostRouteParams(post),
+    props: { post } satisfies BlogPostProps
+  }));
+
+/**
+ * Builds the sidebar navigation links to the given blog posts.
+ *
+ * @param posts - The blog posts, in display order.
+ * @returns One link per post.
+ */
+export const createBlogPostLinks = (posts: CollectionEntry<'blogPosts'>[]): NavLink[] =>
+  posts.map(p => ({
+    href: createUri(p).pathname,
+    title: p.data.title,
+    icon: 'fa7-solid:file-pen'
+  }));
+
+/**
+ * Serves an RSS feed of the given blog posts.
+ *
+ * @param context - The context of the feed endpoint.
+ * @param posts - The blog posts, in feed order.
+ * @param describe - Builds the description of an item, which must include the given analytics tracking pixel.
+ * @returns The RSS feed response.
+ */
+export const createRssFeed = (
+  context: APIContext,
+  posts: CollectionEntry<'blogPosts'>[],
+  describe: (post: CollectionEntry<'blogPosts'>, trackingPixel: string) => string
+) => rss({
+  title: 'Mathieu Cartoixa',
+  description: "Mathieu Cartoixa's blog",
+  site: context.site!,
+  xmlns: {
+    atom: 'http://www.w3.org/2005/Atom'
+  },
+  customData: `<atom:link href="${context.url}" rel="self" type="application/rss+xml"/>`,
+  items: posts.map(post => ({
+    title: post.data.title,
+    pubDate: post.data.date,
+    description: describe(post, `<img src="https://tinylytics.app/pixel/YTpdtwVFGaXTzYyCjW1Z.gif?path=${createUri(post).pathname}" alt="" width="1" height="1" />`),
+    link: createUri(post).toString()
+  }))
+});
 
 const parser = new MarkdownIt().use(replaceLinkPlugin, {
   processHTML: true,
@@ -52,7 +119,8 @@ export const createHtmlContent = (post: CollectionEntry<'blogPosts'>): string =>
  * @returns The canonical `.html` URL of the post.
  */
 export const createUri = (post: CollectionEntry<'blogPosts'>): URL => {
-  return new URL(`${import.meta.env.SITE}/blog/${post.data.category.id}/${post.data.date.getFullYear()}/${(post.data.date.getMonth() + 1).toString().padStart(2, '0')}/${post.data.date.getDate().toString().padStart(2, '0')}/${post.id.split('/').pop()?.substring(11)}.html`);
+  const { category, year, month, day, slug } = createPostRouteParams(post);
+  return new URL(`${import.meta.env.SITE}/blog/${category}/${year}/${month}/${day}/${slug}.html`);
 }
 
 /**

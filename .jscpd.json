@@ -1,0 +1,6 @@
+{
+  "path": ["."],
+  "ignore": ["**/src/data/blog/**"],
+  "exitCode": 1,
+  "noTips": true
+}

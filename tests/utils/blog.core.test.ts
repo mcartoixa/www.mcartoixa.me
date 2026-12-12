@@ -1,11 +1,15 @@
 import { describe, it, expect } from "vitest";
 import {
+  createPostRouteParams,
   groupPostsByYear,
   resolveImageSrc,
   rewriteMarkdownImageSources,
+  sortPostsByDate,
 } from "../../src/utils/blog.core.js";
+import type { DatedPost } from "../../src/utils/blog.core.js";
 
 const img = { tag: "img" };
+const post = (id: string, date: Date) => ({ id, data: { date } });
 
 describe("resolveImageSrc", () => {
   it("prefixes a year directory for a relative link with a ./ prefix", () => {
@@ -98,11 +102,16 @@ describe("rewriteMarkdownImageSources", () => {
     ].join("\n");
     expect(rewriteMarkdownImageSources(markdown)).toBe(expected);
   });
+
+  it("leaves a long unterminated image link untouched in linear time", () => {
+    const markdown = `![alt](${"a".repeat(100000)}`;
+    const start = performance.now();
+    expect(rewriteMarkdownImageSources(markdown)).toBe(markdown);
+    expect(performance.now() - start).toBeLessThan(500);
+  });
 });
 
 describe("groupPostsByYear", () => {
-  const post = (id: string, date: Date) => ({ id, data: { date } });
-
   it("returns no group when there is no post", () => {
     expect(groupPostsByYear([])).toEqual([]);
   });
@@ -136,13 +145,60 @@ describe("groupPostsByYear", () => {
       { year: 2020, ids: ["new-year-eve"] },
     ]);
   });
+});
 
+describe("sortPostsByDate", () => {
+  it("returns no post when there is no post", () => {
+    expect(sortPostsByDate([])).toEqual([]);
+  });
+
+  it("sorts posts by date, most recent first", () => {
+    const posts = [
+      post("2007", new Date(2007, 0, 3)),
+      post("2026", new Date(2026, 1, 7)),
+      post("2020-evening", new Date(2020, 4, 10, 20, 0)),
+      post("2020-morning", new Date(2020, 4, 10, 8, 0)),
+    ];
+    expect(sortPostsByDate(posts).map(p => p.id)).toEqual(["2026", "2020-evening", "2020-morning", "2007"]);
+  });
+});
+
+describe.each<{ name: string, orderByDate: (posts: DatedPost[]) => unknown }>([
+  { name: "groupPostsByYear", orderByDate: groupPostsByYear },
+  { name: "sortPostsByDate", orderByDate: sortPostsByDate },
+])("$name", ({ orderByDate }) => {
   it("does not reorder the given posts", () => {
     const posts = [
       post("old", new Date(2007, 0, 3)),
       post("new", new Date(2026, 1, 7)),
     ];
-    groupPostsByYear(posts);
+    orderByDate(posts);
     expect(posts.map(p => p.id)).toEqual(["old", "new"]);
+  });
+});
+
+describe("createPostRouteParams", () => {
+  const routablePost = (id: string, category: string, date: Date) => ({ id, data: { category: { id: category }, date } });
+
+  it("builds the route parameters from the category, the date and the file name", () => {
+    expect(createPostRouteParams(routablePost("2007/2007-01-03-back-to-business", "software-craftsmanship", new Date(2007, 0, 3)))).toEqual({
+      category: "software-craftsmanship",
+      year: "2007",
+      month: "01",
+      day: "03",
+      slug: "back-to-business",
+    });
+  });
+
+  it("keeps two-digit months and days as they are", () => {
+    expect(createPostRouteParams(routablePost("2026/2026-10-21-foo", "cat", new Date(2026, 9, 21)))).toMatchObject({
+      year: "2026",
+      month: "10",
+      day: "21",
+    });
+  });
+
+  it("takes the slug from the file name only, whatever the folder", () => {
+    expect(createPostRouteParams(routablePost("2026-03-31-the-benefits", "cat", new Date(2026, 2, 31))).slug).toBe("the-benefits");
   });
 });

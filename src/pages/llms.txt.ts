@@ -1,7 +1,6 @@
 import type { APIContext } from 'astro';
 import { Response } from 'node-fetch-native';
-import { getCollection } from 'astro:content';
-import { createUri } from '../utils/blog.js';
+import { createUri, getBlogPosts } from '../utils/blog.js';
 
 import websites from '../data/websites.json';
 import type { Website } from '../types';
@@ -11,7 +10,7 @@ import type { Website } from '../types';
  * the CV, every blog post and the external profiles.
  */
 export async function GET(astro: APIContext) {
-  const blogPosts = (await getCollection('blogPosts')).sort((s1, s2) => s2.data.date.getTime() - s1.data.date.getTime());
+  const blogPosts = await getBlogPosts();
 
   const ret = `
 # Mathieu Cartoixa

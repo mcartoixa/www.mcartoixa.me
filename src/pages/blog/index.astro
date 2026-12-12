@@ -1,19 +1,14 @@
 ---
-import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import BlogArchive from '../../components/Blog/BlogArchive.astro';
 import BlogExcerpt from '../../components/Blog/BlogExcerpt.astro';
 import SectionHeading from '../../components/SectionHeading.astro';
 import SidePane from '../../components/SidePane.astro';
-import { createUri } from "../../utils/blog";
+import { createBlogPostLinks, getBlogPosts } from "../../utils/blog";
 import { createCanonicalUrl } from "../../utils/url";
 
-const blogPosts = (await getCollection('blogPosts')).sort((s1, s2) => s2.data.date.getTime() - s1.data.date.getTime());
-const links = blogPosts.map(p => ({
-  href: createUri(p).pathname,
-  title: p.data.title,
-  icon: 'fa7-solid:file-pen'
-}));
+const blogPosts = await getBlogPosts();
+const links = createBlogPostLinks(blogPosts);
 
 const metadata = {
   '@type': 'Blog',
