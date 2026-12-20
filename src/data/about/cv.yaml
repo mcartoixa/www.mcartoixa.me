@@ -21,7 +21,14 @@ work:
     startDate: 2026-09-07
     highlights:
       - >
-        &nbsp;
+        I initiated the move from private discussions to public channels to help the information flow, inside the team
+        as well as across the organization (<IconText name="logos:microsoft-teams">_Microsoft Teams_</IconText>).
+      - >
+        I implemented the security layer of our new AI powered assistant for finance teams (<IconText name="devicon:dotnetcore">_.NET 10_</IconText>,
+        <IconText name="devicon:csharp">_C#_</IconText>, <IconText name="devicon:oauth">_OAuth 2_</IconText>, <IconText name="devicon:github">_GitHub_</IconText>,
+        <IconText name="logos:claude-icon">_Claude Code_</IconText>). I set up and shared a virtual machine image so that every developer
+        could easily test our Microsoft Office AddIn locally without depending on our limited and scarce cloud resources
+        (<IconText name="devicon:hyperv">_Hyper-V_</IconText>).
   - name: Vocalcom
     url: https://web.archive.org/web/20260520135957/https://www.vocalcom.com/
     location: Courbevoie, France
